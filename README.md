@@ -1,39 +1,49 @@
-# 💧 Dimensionamento e Seleção de Motobombas (`dim_bombas`)
+# Dimensionador de Motobombas
 
-Aplicação interativa desenvolvida em **Python** e **Streamlit** para auxiliar no dimensionamento hidráulico preliminar e na seleção de motobombas a partir dos parâmetros geométricos, operacionais e de perda de carga da instalação.
+Aplicação para estimativa preliminar da altura manométrica total (AMT) e comparação de motobombas. A interface nova usa React, TypeScript, Vite e componentes shadcn/ui com **Base UI**. A API e os cálculos continuam em Python.
 
----
+## Estrutura
 
-## 📋 Funcionalidades
+- `frontend/src/App.tsx`: composição da página.
+- `frontend/src/features/dimensionamento/`: tipos, opções, acesso à API, estado, formulário e resultados.
+- `frontend/src/components/ui/`: componentes shadcn/ui com Base UI.
+- `scripts/dev.mjs`: preparação local e inicialização dos dois servidores com `npm run dev`.
+- `api/index.py`: endpoints FastAPI (`/api/health` e `/api/calcular`).
+- `api/hydraulics.py`: fórmula de Hazen–Williams, conexões e catálogo de referência, extraídos do aplicativo original.
+- `dim_bombas.py`: aplicativo Streamlit original, mantido para consulta durante a migração.
+- `vercel.json`: build do Vite e roteamento da API Python na Vercel.
 
-- **Interface Web Interativa:** Formulário intuitivo para entrada dos dados do projeto.
-- **Cálculo Hidráulico Automatizado:**
-  - Estimativa de perdas de carga localizadas pelo método dos comprimentos equivalentes ($L_{\text{eq}}$) para conexões e curvas (joelhos 90°/45°, curvas de raio longo, tês).
-  - Cálculo da perda de carga distribuída e total pela fórmula de **Hazen-Williams** ($C = 140$ para PVC/Polietileno e $C = 120$ para Aço/Ferro Fundido).
-  - Verificação da velocidade média de escoamento ($\text{m/s}$) na tubulação.
-  - Determinação da **Altura Manométrica Total ($\text{AMT}$)** em $\text{m.c.a.}$
-- **Seleção e Ranqueamento de Modelos:**
-  - Filtragem de famílias e modelos compatíveis conforme a aplicação (abastecimento residencial/predial, pressurização, irrigação, água quente/solar, piscinas, efluentes/sólidos, incêndio e uso industrial).
-  - Priorização de modelos operando na **região central** da faixa de vazão ($Q$) e pressão ($\text{AMT}$).
-  - Alertas técnicos para **sucção negativa** (bomba não afogada / limite prático de sucção) e verificação de **$\text{NPSH}_{\text{requerido}}$**.
+## Desenvolvimento local
 
----
+Requer Node.js e Python 3.12. No Windows, se Python ainda não estiver instalado:
 
-## 🛠️ Pré-requisitos
+```powershell
+winget install -e --id Python.Python.3.12
+```
 
-- **Python 3.10+** instalado no sistema.
-- **Git** (opcional, para clonar e versionar o repositório).
-- Bibliotecas listadas em `requirements.txt`:
-  - `streamlit`
-  - `plotly`
-
----
-
-## 🚀 Passo a Passo para Executar o Projeto
-
-### 1. Clonar o repositório
-No terminal, baixe o projeto para a sua máquina e acesse a pasta:
+Feche e reabra o terminal após instalar. Então, na raiz do repositório:
 
 ```bash
-git clone [https://github.com/SEU-USUARIO/dim_bombas.git](https://github.com/SEU-USUARIO/dim_bombas.git)
-cd dim_bombas
+npm run dev
+```
+
+Esse comando cria `.venv`, instala as dependências Python e do frontend quando necessário e inicia os dois servidores. Abra `http://127.0.0.1:5173`. Pressione `Ctrl+C` para encerrar.
+
+Para verificar apenas o frontend:
+
+```bash
+cd frontend
+npm ci
+npm run build
+npm run lint
+```
+
+O Vite encaminha `/api` para a API local em `127.0.0.1:8000`.
+
+## Vercel
+
+Importe este repositório na Vercel usando a **raiz do repositório** como Root Directory. O arquivo `vercel.json` executa o build em `frontend/`, publica `frontend/dist` e encaminha `/api/*` para a função Python. Configure a versão Python 3.12 conforme `.python-version`.
+
+## Limites do cálculo
+
+O catálogo contém faixas **ilustrativas**. A seleção compara vazão e AMT com essas faixas, não com curvas reais de fabricante. O campo de NPSH é apenas um limite informado para alerta: o NPSH disponível da instalação ainda não é calculado. Confirme projetos reais com dados do fabricante e revisão técnica.
