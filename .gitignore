@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.vercel/
+
+# Skills locais, fora do versionamento desta branch.
+.agents/
+.claude/
+/skills.json
+/skills-lock.json
